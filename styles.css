@@ -276,3 +276,22 @@ legend{font-weight:800;font-stretch:110%;color:var(--navy);font-size:1.3rem;marg
 .towns+h2{margin-top:32px}
 .about h2+.ticks{margin-bottom:36px}
 @media(max-width:620px){[id^="JotformAgent-"] .ai-agent-chat-avatar-container{bottom:84px!important}}
+
+/* monthly plan section */
+.mp{background:#e6f4fa}
+.mp__in{display:grid;gap:28px;background:#fff;border-radius:24px;padding:28px 22px;color:var(--navy)}
+.mp h2{margin:.25em 0 .4em}.mp p{margin:0 0 1em;line-height:1.5}
+.mp ol{list-style:none;margin:0;padding:0;display:grid;gap:16px}
+.mp li{padding-left:18px;border-left:4px solid #3c9bcb}
+.mp li b,.mp li span{display:block;line-height:1.45}.mp li b{font-size:1.1rem}
+.mp__btns{display:flex;flex-wrap:wrap;gap:12px;margin-top:20px}
+.mp__btns .btn{flex:1 1 200px;text-align:center;justify-content:center}
+.mp blockquote{margin:20px 0 0;font-style:italic;line-height:1.5}
+.mp blockquote small{display:block;font-style:normal;margin-top:4px}
+@media(min-width:900px){.mp__in{grid-template-columns:1.1fr 1fr;padding:44px;align-items:center;gap:48px}}
+/* keep Netlify's badge off the Book now button on phones */
+@media(max-width:620px){
+  .mbar{padding-bottom:62px;grid-template-columns:1.4fr 1fr 1fr}
+  .mbar .mbar__book{order:-1}
+  .footer{padding-bottom:160px}
+}

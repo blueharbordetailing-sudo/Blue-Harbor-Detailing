@@ -72,13 +72,31 @@
 
   const mq = $('.marq__in'); if (mq) mq.innerHTML += mq.innerHTML;
 
+  // Lead tracker: notes where each quote request came from, counts call and text taps as Google Ads leads
+  const params = new URLSearchParams(location.search), ref = document.referrer || '';
+  let from = '';
+  if (params.get('gclid') || params.get('gbraid') || params.get('wbraid')) from = 'Google ad';
+  else if (params.get('fbclid') || /facebook|instagram|fb\.com/i.test(ref)) from = 'Facebook or Instagram';
+  else if (params.get('utm_source')) from = params.get('utm_source').slice(0, 40);
+  else if (/google\./i.test(ref)) from = 'Google search';
+  else if (/tiktok/i.test(ref)) from = 'TikTok';
+  try { if (from) localStorage.setItem('bh_from', from); else from = localStorage.getItem('bh_from') || ''; } catch (e) {}
+  from = from || 'Typed in or other link';
+  document.addEventListener('click', e => {
+    if (e.target.closest('a[href^="tel:"],a[href^="sms:"],#sendText') && window.gtag) gtag('event', 'conversion', { send_to: 'AW-18140329803/eqVfCPPCv7cdEMvu_clD' });
+  }, true);
+
   const form = $('#bookForm'); if (!form) return;
+  form.addEventListener('formdata', e => {
+    const n = e.formData.get('notes') || '';
+    if (!n.includes('Came from:')) e.formData.set('notes', `${n ? n + ' ' : ''}[Came from: ${from}]`);
+  });
   const book = $('#book');
   const OPTS = {
     car: { label: 'Car detailing', q: 'What does your car need?', size: 'Year, make & model', ph: '2019 Toyota Tacoma',
-      chips: ['Full detail (inside & out)', 'Polish & wax', 'Interior only', 'Exterior only', 'Headlights', 'Something else'] },
+      chips: ['Full detail (inside & out)', 'Polish & wax', 'Interior only', 'Exterior only', 'Headlights', 'Monthly plan', 'Something else'] },
     boat: { label: 'Boat detailing', q: 'What does your boat need?', size: 'Boat make & length', ph: '22 ft Boston Whaler',
-      chips: ['Wash & wax', 'Oxidation & polish', 'Interior & seats', 'Mold & stains', 'Winter boat storage', 'Something else'] },
+      chips: ['Wash & wax', 'Oxidation & polish', 'Interior & seats', 'Mold & stains', 'Winter boat storage', 'Monthly plan', 'Something else'] },
     winter: { label: 'Boat winterization', q: 'What should we take care of?', size: 'Boat & outboard (make, HP)', ph: '20 ft Carolina Skiff, Yamaha 115',
       chips: ['Full winterization', 'Oil change only', 'Add a detail', 'Winter boat storage', 'Not sure, call me'] },
     storage: { label: 'Winter boat storage', q: 'Store your boat with us', size: 'Boat make & length', ph: '22 ft Boston Whaler',
@@ -117,6 +135,11 @@
     setTimeout(() => { book.classList.remove('flash'); void book.offsetWidth; book.classList.add('flash'); }, 450);
   };
   $$('[data-book]').forEach(b => b.addEventListener('click', () => { choose(b.dataset.book); scrollToBook(); }));
+  $$('[data-mp]').forEach(b => b.addEventListener('click', () => {
+    choose(b.dataset.mp);
+    $$('.chip', form).forEach(c => c.setAttribute('aria-pressed', c.textContent === 'Monthly plan'));
+    scrollToBook();
+  }));
   $$('[data-book-top]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); scrollToBook(); }));
 
   const pick = new URLSearchParams(location.search).get('book');
