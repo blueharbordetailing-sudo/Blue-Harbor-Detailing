@@ -1,4 +1,5 @@
 # Log
+- 2026-12-31 New page for fleets, dealers, marinas and storage yards, with its own choice in the booking form.
 - 2026-12-31 Booking form asks for the vehicle before moving on, sends each request once, and keeps full, interior only and exterior only from being picked together. New spring boat list and page. Thank-you page asks for photos by text.
 - 2026-12-24 Setup. Rebuilt the site code from the live pages.
 - 2026-12-24 Fix 1: boat storage, Ocean City and car polish and wax are built into the booking form and home page (the pasted Netlify snippet was cut off, so they never showed).
