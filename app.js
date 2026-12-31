@@ -108,6 +108,8 @@
       chips: ['Wash & wax', 'Oxidation & polish', 'Interior & seats', 'Mold & stains', 'Winter boat storage', 'Monthly plan', 'Something else'] },
     spring: { label: 'Spring boat detailing', q: 'What does it need before launch?', size: 'Boat make & length', ph: '22 ft Boston Whaler',
       chips: ['Wash & wax', 'Oxidation & polish', 'Interior & seats', 'Mold & stains', 'Not sure, call me'] },
+    beach: { label: 'Beach house detailing', q: 'What do you keep at the beach?', size: 'Car or boat, and when you arrive', ph: '2021 Jeep Wrangler, coming May 28',
+      chips: ['Clean it before I arrive', 'Clean it after I leave', 'Car or truck', 'Boat', 'Every visit', 'Not sure, call me'] },
     fleet: { label: 'Business or fleet', q: 'What does your business have?', size: 'How many, and what kind', ph: '4 work vans and a box truck',
       chips: ['Work trucks or vans', 'Dealer lot', 'Marina or storage yard', 'Campers or trailers', 'Regular visits', 'Not sure, call me'] },
     winter: { label: 'Boat winterization', q: 'What should we take care of?', size: 'Boat & outboard (make, HP)', ph: '20 ft Carolina Skiff, Yamaha 115',
