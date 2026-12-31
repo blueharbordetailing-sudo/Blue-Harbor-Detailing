@@ -8,6 +8,7 @@ Checked Dec 24, 2026. Source for each fact in brackets.
 - Outboard winterization: gearcase oil, engine oil and filter, fuel stabilizer, fogging, prop and trim check, battery check. [live site]
 - Winter boat storage, limited spots, looked after all winter. [owner]
 - Also work trucks, box trucks, dump trucks, campers and trailers. [owner]
+- Monthly plan for cars and boats: full detail first, then a visit every month. [live site, Dec 30, 2026]
 - Prices: none published, free quotes. Never state one. [live site]
 - Reviews: say "5-star reviews". Never state a number. [owner]
 
