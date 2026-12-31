@@ -86,6 +86,15 @@
     if (e.target.closest('a[href^="tel:"],a[href^="sms:"],#sendText') && window.gtag) gtag('event', 'conversion', { send_to: 'AW-18140329803/eqVfCPPCv7cdEMvu_clD' });
   }, true);
 
+  // Thank-you page: a ready text for sending photos, so the price can be set in one go
+  const pics = $('#sendPics');
+  if (pics) {
+    let q = {}; try { q = JSON.parse(sessionStorage.getItem('bh_req')) || {}; } catch (e) {}
+    const amp = /iPhone|iPad|Mac/.test(navigator.userAgent) ? '&' : '?';
+    pics.href = `sms:+13023395595${amp}body=${encodeURIComponent(`Hi Blue Harbor, it's ${q.name || '(your name)'}. I just sent a request${q.vehicle ? ' for my ' + q.vehicle : ''}. Here are a couple photos:`)}`;
+    $('#tellNeighbor').href = `sms:${amp}body=${encodeURIComponent("I'm getting my car or boat detailed by Blue Harbor. They come to the house. Want yours done the same day? https://blueharbordetailing.com/#book")}`;
+  }
+
   const form = $('#bookForm'); if (!form) return;
   form.addEventListener('formdata', e => {
     const n = e.formData.get('notes') || '';
@@ -94,9 +103,11 @@
   const book = $('#book');
   const OPTS = {
     car: { label: 'Car detailing', q: 'What does your car need?', size: 'Year, make & model', ph: '2019 Toyota Tacoma',
-      chips: ['Full detail (inside & out)', 'Polish & wax', 'Interior only', 'Exterior only', 'Headlights', 'Monthly plan', 'Something else'] },
+      chips: ['Full detail (inside & out)', 'Polish & wax', 'Interior only', 'Exterior only', 'Headlights', '2 or more cars, same stop', 'Monthly plan', 'Something else'] },
     boat: { label: 'Boat detailing', q: 'What does your boat need?', size: 'Boat make & length', ph: '22 ft Boston Whaler',
       chips: ['Wash & wax', 'Oxidation & polish', 'Interior & seats', 'Mold & stains', 'Winter boat storage', 'Monthly plan', 'Something else'] },
+    spring: { label: 'Spring boat detailing', q: 'What does it need before launch?', size: 'Boat make & length', ph: '22 ft Boston Whaler',
+      chips: ['Wash & wax', 'Oxidation & polish', 'Interior & seats', 'Mold & stains', 'Not sure, call me'] },
     winter: { label: 'Boat winterization', q: 'What should we take care of?', size: 'Boat & outboard (make, HP)', ph: '20 ft Carolina Skiff, Yamaha 115',
       chips: ['Full winterization', 'Oil change only', 'Add a detail', 'Winter boat storage', 'Not sure, call me'] },
     storage: { label: 'Winter boat storage', q: 'Store your boat with us', size: 'Boat make & length', ph: '22 ft Boston Whaler',
@@ -124,10 +135,22 @@
   $$('.svcbtn', form).forEach(b => b.addEventListener('click', () => setTimeout(() => choose(b.dataset.svc), 160)));
   $('#chips').addEventListener('click', e => {
     const c = e.target.closest('.chip'); if (!c) return;
-    c.setAttribute('aria-pressed', c.getAttribute('aria-pressed') !== 'true');
+    const on = c.getAttribute('aria-pressed') !== 'true';
+    c.setAttribute('aria-pressed', on);
+    // Full, interior only and exterior only can't go together, so picking one clears the others
+    const ONE = ['Full detail (inside & out)', 'Interior only', 'Exterior only'];
+    if (on && ONE.includes(c.textContent)) $$('.chip', form).forEach(o => { if (o !== c && ONE.includes(o.textContent)) o.setAttribute('aria-pressed', false); });
   });
   $$('[data-back]', form).forEach(b => b.addEventListener('click', () => go(step - 1, true)));
-  $('[data-next]', form).addEventListener('click', () => go(3));
+  const hasVehicle = () => {
+    const i = $('#fVehicle'), bad = !i.value.trim();
+    i.closest('.fld').classList.toggle('bad', bad);
+    if (bad) { toast('Tell us what you have, so we can price it'); i.focus(); }
+    return !bad;
+  };
+  $('[data-next]', form).addEventListener('click', () => { if (hasVehicle()) go(3); });
+  // Enter on step 2 moves on instead of sending a half-finished request
+  $('#fVehicle').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); if (hasVehicle()) go(3); } });
 
   const scrollToBook = () => {
     const y = book.getBoundingClientRect().top + scrollY - (innerWidth < 980 ? 80 : 100);
@@ -162,8 +185,15 @@
   form.addEventListener('submit', e => {
     $('#fNeeds').value = needs();
     if (!svc) { e.preventDefault(); go(1); return; }
-    if (!valid()) e.preventDefault();
+    if (!$('#fVehicle').value.trim()) { e.preventDefault(); go(2, true); hasVehicle(); return; }
+    if (!valid() || form.dataset.sent) { e.preventDefault(); return; }
+    // One tap, one request
+    form.dataset.sent = '1';
+    const b = $('[type=submit]', form); b.textContent = 'Sending…'; b.setAttribute('aria-disabled', 'true');
+    try { sessionStorage.setItem('bh_req', JSON.stringify({ name: $('#fName').value.trim().split(' ')[0], vehicle: $('#fVehicle').value.trim() })); } catch (err) {}
   });
+  // Coming back with the Back button lets them send again
+  addEventListener('pageshow', e => { if (e.persisted) { delete form.dataset.sent; const b = $('[type=submit]', form); b.textContent = 'Request my free quote'; b.removeAttribute('aria-disabled'); } });
   $('#sendText').addEventListener('click', () => {
     const lines = [
       `Hi Blue Harbor! I'd like a quote for ${svc ? OPTS[svc].label.toLowerCase() : 'a detail'}.`,
